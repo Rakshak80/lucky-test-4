@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Lucky Satta - Satta King Results</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #c41e3a;
+            --secondary: #ffd700;
+            --dark: #1a1a1a;
+            --light: #f5f5f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(90deg, var(--primary) 0%, #8b1428 100%);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            cursor: pointer;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+            50% { text-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+        }
+
+        nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        nav a:hover {
+            color: var(--secondary);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(196, 30, 58, 0.95) 0%, rgba(139, 20, 40, 0.95) 100%);
+            color: white;
+            padding: 4rem 1rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background: var(--secondary);
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .section {
+            padding: 3rem 0;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .result-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .game-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .game-time {
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        /* PDF Display */
+        .chart-wrapper {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            margin-bottom: 2rem;
+        }
+
+        .pdf-container {
+            position: relative;
+            width: 100%;
+            overflow: auto;
+        }
+
+        .pdf-canvas {
+            display: block;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .pdf-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .pdf-btn {
+            padding: 0.6rem 1.2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .pdf-btn:hover {
+            background: #8b1428;
+        }
+
+        .pdf-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            text-align: center;
+            margin-top: 1rem;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .no-pdf {
+            background: #fff3cd;
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+            color: #856404;
+        }
+
+        .khaiwal-card {
+            background: white;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 10px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .khaiwal-name {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .khaiwal-info {
+            background: #f9f9f9;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .khaiwal-btn {
+            background: var(--primary);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .contact-section {
+            background: linear-gradient(135deg, rgba(196, 30, 58, 0.95), rgba(139, 20, 40, 0.95));
+            padding: 3rem 1rem;
+            border-radius: 15px;
+            margin: 3rem 0;
+            text-align: center;
+            color: white;
+        }
+
+        .contact-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .contact-btn {
+            padding: 1rem;
+            background: white;
+            color: var(--primary);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo" onclick="location.href='#home'">💰 Lucky Satta</div>
+            <nav>
+                <a onclick="scrollToSection('home')">Home</a>
+                <a onclick="scrollToSection('results')">Results</a>
+                <a onclick="scrollToSection('chart')">Chart</a>
+                <a onclick="scrollToSection('khaiwal')">Khaiwal</a>
+                <a onclick="scrollToSection('contact')">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="container">
+            <h1 id="heroTitle">Lucky Satta King Results</h1>
+            <p id="heroSubtitle">Daily Superfast Results - Gali, Desawar, Delhi & More</p>
+            <a href="javascript:void(0)" id="whatsappBtn" class="btn">📱 Join WhatsApp</a>
+            <a href="javascript:void(0)" id="telegramBtn" class="btn">✈️ Join Telegram</a>
+        </div>
+    </section>
+
+    <section class="section" id="results">
+        <div class="container">
+            <h2 class="section-title">📊 <span id="resultDateDisplay">Today's Results</span></h2>
+            <div class="results-grid" id="resultsContainer"></div>
+        </div>
+    </section>
+
+    <section class="section" id="chart">
+        <div class="container">
+            <h2 class="section-title">📈 Results Chart PDF</h2>
+            <div class="chart-wrapper">
+                <div id="pdfDisplay"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="khaiwal">
+        <div class="container">
+            <h2 class="section-title">👑 Authorized Khaiwal (Dealers)</h2>
+            <div id="khaiwalContainer"></div>
+        </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+        <div class="container">
+            <h2>📞 Get Results Faster!</h2>
+            <p>Join our WhatsApp and Telegram channels for instant updates</p>
+            <div class="contact-buttons">
+                <a href="javascript:void(0)" id="contactWhatsapp" class="contact-btn">📱 WhatsApp Channel</a>
+                <a href="javascript:void(0)" id="contactTelegram" class="contact-btn">✈️ Telegram Channel</a>
+                <a href="javascript:void(0)" id="contactAdmin" class="contact-btn">👤 Contact Admin</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p><strong>⚖️ Legal Disclaimer:</strong> <span id="disclaimerText">Satta is not legal in India.</span></p>
+        <p>© 2026 Lucky Satta - All Rights Reserved</p>
+    </footer>
+
+    <script>
+        pdfjsLib.getDocument.promise;
+
+        function loadData() {
+            loadBranding();
+            loadResults();
+            loadKhaiwal();
+            loadContact();
+            displayPDF();
+        }
+
+        function loadBranding() {
+            const data = JSON.parse(localStorage.getItem('luckySattaBranding') || '{}');
+            document.querySelector('.logo').textContent = data.logoText || '💰 Lucky Satta';
+            document.getElementById('heroTitle').textContent = data.heroTitle || 'Lucky Satta King Results';
+            document.getElementById('heroSubtitle').textContent = data.heroSubtitle || 'Daily Superfast Results...';
+        }
+
+        function loadResults() {
+            const data = JSON.parse(localStorage.getItem('luckySattaResults') || '{}');
+            const gameTimes = JSON.parse(localStorage.getItem('luckySattaGameTimes') || '[]');
+            
+            document.getElementById('resultDateDisplay').textContent = `Today's Results - ${data.date || '11 March 2026'}`;
+            
+            const games = [
+                { key: 'disawar', label: '🏛️ Disawar', name: 'Disawar' },
+                { key: 'sadarbazar', label: '🛍️ Sadar Bazar', name: 'Sadar Bazar' },
+                { key: 'gwalior', label: '🏯 Gwalior', name: 'Gwalior' },
+                { key: 'delhibazar', label: '🕌 Delhi Bazar', name: 'Delhi Bazar' },
+                { key: 'delhimatka', label: '🪔 Delhi Matka', name: 'Delhi Matka' },
+                { key: 'shriganesh', label: '🙏 Shri Ganesh', name: 'Shri Ganesh' },
+                { key: 'agra', label: '🏰 Agra', name: 'Agra' },
+                { key: 'faridabad', label: '🌆 Faridabad', name: 'Faridabad' }
+            ];
+
+            const html = games.map(g => {
+                const time = gameTimes.find(t => t.name === g.name)?.time || '--';
+                return `
+                    <div class="result-card">
+                        <div class="game-name">${g.label}</div>
+                        <div class="game-time">${time}</div>
+                        <div class="result-number">${data[g.key] || '--'}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('resultsContainer').innerHTML = html;
+        }
+
+        function displayPDF() {
+            const pdfData = localStorage.getItem('chartPDF');
+            const pdfName = localStorage.getItem('chartPDFName') || 'Chart';
+            const displayDiv = document.getElementById('pdfDisplay');
+
+            if (!pdfData) {
+                displayDiv.innerHTML = `
+                    <div class="no-pdf">
+                        <p>📄 अभी कोई Chart PDF upload नहीं है</p>
+                        <p style="margin-top: 1rem;">Admin panel से PDF upload करें</p>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                // Convert base64 to uint8array
+                const binaryString = atob(pdfData.split(',')[1] || pdfData);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+
+                // Load PDF
+                pdfjsLib.getDocument(bytes).promise.then(pdf => {
+                    renderPDF(pdf, displayDiv, pdfName);
+                }).catch(err => {
+                    displayDiv.innerHTML = `<div class="no-pdf">❌ PDF load नहीं हो सका</div>`;
+                });
+            } catch (err) {
+                displayDiv.innerHTML = `<div class="no-pdf">❌ Error: ${err.message}</div>`;
+            }
+        }
+
+        function renderPDF(pdf, container, pdfName) {
+            let currentPage = 1;
+            const canvas = document.createElement('canvas');
+            canvas.className = 'pdf-canvas';
+
+            const updateCanvas = () => {
+                pdf.getPage(currentPage).then(page => {
+                    const viewport = page.getViewport({ scale: 1.5 });
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+
+                    const context = canvas.getContext('2d');
+                    page.render({
+                        canvasContext: context,
+                        viewport: viewport
+                    }).promise.then(() => {
+                        updateControls();
+                    });
+                });
+            };
+
+            const updateControls = () => {
+                const btnPrev = document.getElementById('pdfBtnPrev');
+                const btnNext = document.getElementById('pdfBtnNext');
+                const pageInfo = document.getElementById('pdfPageInfo');
+
+                if (btnPrev) btnPrev.disabled = currentPage === 1;
+                if (btnNext) btnNext.disabled = currentPage === pdf.numPages;
+                if (pageInfo) pageInfo.textContent = `Page ${currentPage} of ${pdf.numPages}`;
+            };
+
+            window.pdfPrevPage = () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    updateCanvas();
+                }
+            };
+
+            window.pdfNextPage = () => {
+                if (currentPage < pdf.numPages) {
+                    currentPage++;
+                    updateCanvas();
+                }
+            };
+
+            const controlsHtml = pdf.numPages > 1 ? `
+                <div class="pdf-controls">
+                    <button id="pdfBtnPrev" class="pdf-btn" onclick="pdfPrevPage()">◀ Previous</button>
+                    <button id="pdfBtnNext" class="pdf-btn" onclick="pdfNextPage()">Next ▶</button>
+                    <button class="pdf-btn" onclick="window.open(URL.createObjectURL(new Blob([...document.getElementById('pdfCanvas').toDataURL()], {type: 'application/pdf'})))">📥 Download</button>
+                </div>
+                <div id="pdfPageInfo" class="page-info"></div>
+            ` : '';
+
+            container.innerHTML = `<p style="text-align: center; margin-bottom: 1rem;"><strong>📄 ${pdfName}</strong></p>` + controlsHtml;
+            container.appendChild(canvas);
+
+            if (pdf.numPages > 1) {
+                const controlsDiv = container.querySelector('.pdf-controls');
+                const pageDiv = container.querySelector('.page-info');
+                if (!controlsDiv) {
+                    const newControls = document.createElement('div');
+                    newControls.innerHTML = controlsHtml;
+                    container.appendChild(newControls);
+                }
+            }
+
+            updateCanvas();
+        }
+
+        function loadKhaiwal() {
+            const data = JSON.parse(localStorage.getItem('luckySattaKhaiwal') || '[]');
+            
+            if (data.length === 0) {
+                data.push(
+                    { name: 'Ajay Bhai', phone: '+91 74190 51449', link: 'https://wa.me/+917419051449', games: 'Sadar Bazar - Gali', status: 'Active' },
+                    { name: 'Sunil Bhai', phone: '+91 98170 50720', link: 'https://wa.me/+919817050720', games: 'Sadar Bazar - Alwar', status: 'Active' },
+                    { name: 'Sameer Bhai', phone: '+91 98120 73480', link: 'https://wa.me/+919812073480', games: 'Sadar Bazar - Gali', status: 'Active' }
+                );
+            }
+
+            const html = data.filter(k => k.status !== 'Inactive').map(k => `
+                <div class="khaiwal-card">
+                    <div class="khaiwal-name">👑 ${k.name}</div>
+                    <div class="khaiwal-info">
+                        <p><strong>📞 Phone:</strong> ${k.phone}</p>
+                        <p><strong>🎯 Games:</strong> ${k.games}</p>
+                    </div>
+                    <button class="khaiwal-btn" onclick="window.open('${k.link}', '_blank')">📲 Contact on WhatsApp</button>
+                </div>
+            `).join('');
+
+            document.getElementById('khaiwalContainer').innerHTML = html;
+        }
+
+        function loadContact() {
+            const data = JSON.parse(localStorage.getItem('luckySattaContact') || '{}');
+            
+            document.getElementById('whatsappBtn').href = data.whatsapp || 'https://whatsapp.com/channel/0029VafVyGV1SWsynynlOO0W';
+            document.getElementById('telegramBtn').href = data.telegram || 'https://t.me/a7Resultupdates';
+            document.getElementById('contactWhatsapp').href = data.whatsapp || 'https://whatsapp.com/channel/0029VafVyGV1SWsynynlOO0W';
+            document.getElementById('contactTelegram').href = data.telegram || 'https://t.me/a7Resultupdates';
+            document.getElementById('contactAdmin').href = data.admin || 'https://wa.me/+917206591251';
+            document.getElementById('disclaimerText').textContent = data.disclaimer || 'Satta is not legal in India.';
+        }
+
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadData);
+        window.addEventListener('storage', loadData);
+    </script>
+</body>
+</html>

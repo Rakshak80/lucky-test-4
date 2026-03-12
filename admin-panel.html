@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucky Satta - Admin Panel</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #c41e3a;
+            --secondary: #ffd700;
+            --dark: #1a1a1a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .login-box {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-box h1 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.9rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(90deg, var(--primary), #8b1428);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .error-msg {
+            color: #cc0000;
+            text-align: center;
+            margin-bottom: 1rem;
+            padding: 0.8rem;
+            background: #ffe6e6;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .admin-container {
+            display: none;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .admin-container.active {
+            display: block;
+        }
+
+        .admin-header {
+            background: linear-gradient(90deg, var(--primary), #8b1428);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logout-btn {
+            padding: 0.8rem 1.5rem;
+            background: white;
+            color: var(--primary);
+            border: none;
+            border-radius: 20px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tab-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            padding: 0.8rem;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .edit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .edit-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .edit-field label {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .edit-field input,
+        .edit-field textarea {
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+
+        .edit-field input:focus,
+        .edit-field textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .save-btn, .reset-btn, .download-btn, .upload-btn {
+            padding: 0.9rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background: #27ae60;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #f39c12;
+            color: white;
+        }
+
+        .download-btn {
+            background: #3498db;
+            color: white;
+        }
+
+        .upload-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .table-section {
+            overflow-x: auto;
+            margin-top: 2rem;
+        }
+
+        .table-section table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .table-section th {
+            background: var(--primary);
+            color: white;
+            padding: 0.8rem;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        .table-section td {
+            padding: 0.6rem;
+            border: 1px solid #ddd;
+        }
+
+        .inline-edit {
+            padding: 0.4rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+
+        .delete-btn {
+            padding: 0.4rem 0.8rem;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .success-msg {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .pdf-upload-area {
+            border: 3px dashed var(--primary);
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+            background: #f9f9f9;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 2rem 0;
+        }
+
+        .pdf-upload-area:hover {
+            background: #f0f0f0;
+            border-color: #8b1428;
+        }
+
+        .pdf-upload-area p {
+            margin: 0.5rem 0;
+            font-size: 1.1rem;
+        }
+
+        .pdf-info {
+            background: #e8f4f8;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .pdf-preview {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border: 1px solid #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .edit-grid {
+                grid-template-columns: 1fr;
+            }
+            .tab-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <h1>🔐 Admin Panel</h1>
+            <div class="error-msg" id="errorMsg"></div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>📧 Email</label>
+                    <input type="email" id="emailInput" placeholder="admin@luckysatta.com" required>
+                </div>
+                <div class="form-group">
+                    <label>🔒 Password</label>
+                    <input type="password" id="passwordInput" placeholder="admin123" required>
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+            <p style="margin-top: 2rem; font-size: 0.9rem; text-align: center;">
+                📝 Demo: admin@luckysatta.com / admin123
+            </p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-container" id="adminContainer">
+        <div class="admin-header">
+            <h1>⚙️ Lucky Satta Admin</h1>
+            <button class="logout-btn" onclick="handleLogout()">Logout</button>
+        </div>
+
+        <div style="max-width: 1400px; margin: 0 auto;">
+            <div class="success-msg" id="successMsg"></div>
+
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('branding')">📱 Logo</button>
+                <button class="tab-btn" onclick="switchTab('results')">📊 Results</button>
+                <button class="tab-btn" onclick="switchTab('games')">🎯 Games</button>
+                <button class="tab-btn" onclick="switchTab('chart')">📈 Chart PDF</button>
+                <button class="tab-btn" onclick="switchTab('khaiwal')">👑 Khaiwal</button>
+                <button class="tab-btn" onclick="switchTab('contact')">📞 Contact</button>
+            </div>
+
+            <!-- Tab 1: Logo -->
+            <div class="tab-content active" id="branding">
+                <h2>📱 Logo & Website Title</h2>
+                <div class="edit-grid">
+                    <div class="edit-field">
+                        <label>💰 Logo Text</label>
+                        <input type="text" id="logoText" placeholder="💰 Lucky Satta">
+                    </div>
+                    <div class="edit-field">
+                        <label>🎯 Main Title</label>
+                        <input type="text" id="heroTitle" placeholder="Lucky Satta King Results">
+                    </div>
+                    <div class="edit-field">
+                        <label>📝 Subtitle</label>
+                        <textarea id="heroSubtitle" placeholder="Daily Superfast Results..."></textarea>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="save-btn" onclick="saveBranding()">💾 Save</button>
+                    <button class="reset-btn" onclick="loadBranding()">Reset</button>
+                </div>
+            </div>
+
+            <!-- Tab 2: Results -->
+            <div class="tab-content" id="results">
+                <h2>📊 Today's Results</h2>
+                <div class="edit-grid">
+                    <div class="edit-field">
+                        <label>📅 Date</label>
+                        <input type="text" id="resultDate" placeholder="11 March 2026">
+                    </div>
+                </div>
+                <div class="table-section">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Game</th>
+                                <th>Number</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTable"></tbody>
+                    </table>
+                </div>
+                <div class="button-group">
+                    <button class="save-btn" onclick="saveResults()">💾 Save</button>
+                    <button class="reset-btn" onclick="loadResults()">Reset</button>
+                </div>
+            </div>
+
+            <!-- Tab 3: Games -->
+            <div class="tab-content" id="games">
+                <h2>🎯 Game Times</h2>
+                <div class="table-section">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Game Name</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gamesTable"></tbody>
+                    </table>
+                </div>
+                <div class="button-group">
+                    <button class="save-btn" onclick="saveGameTimes()">💾 Save</button>
+                    <button class="reset-btn" onclick="loadGameTimes()">Reset</button>
+                </div>
+            </div>
+
+            <!-- Tab 4: Chart PDF -->
+            <div class="tab-content" id="chart">
+                <h2>📈 Chart PDF Management</h2>
+                
+                <div class="pdf-info">
+                    <h3>📄 Chart PDF Upload करें</h3>
+                    <p>आप अपनी PDF file यहां upload कर सकते हैं जो main page पर display होगी</p>
+                </div>
+
+                <div class="pdf-upload-area" id="pdfUploadArea">
+                    <p>📄 <strong>PDF File यहां Drop करें</strong></p>
+                    <p style="color: #999;">या</p>
+                    <input type="file" id="pdfFileInput" accept=".pdf" style="display: none;">
+                    <button type="button" class="upload-btn" onclick="document.getElementById('pdfFileInput').click()">
+                        📤 PDF File Select करें
+                    </button>
+                </div>
+
+                <div id="pdfStatus"></div>
+
+                <div id="pdfPreviewArea"></div>
+
+                <div class="button-group">
+                    <button class="download-btn" onclick="downloadChartPDF()">📥 Current PDF Download</button>
+                    <button class="reset-btn" onclick="clearChartPDF()">🗑️ Remove PDF</button>
+                </div>
+            </div>
+
+            <!-- Tab 5: Khaiwal -->
+            <div class="tab-content" id="khaiwal">
+                <h2>👑 Authorized Khaiwal - Detailed</h2>
+                <div class="table-section">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>WhatsApp</th>
+                                <th>Games</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="khaiwalTable"></tbody>
+                    </table>
+                </div>
+                <button class="upload-btn" style="margin-top: 1rem;" onclick="addNewKhaiwal()">➕ Add New Khaiwal</button>
+                <div class="button-group">
+                    <button class="save-btn" onclick="saveKhaiwal()">💾 Save</button>
+                    <button class="reset-btn" onclick="loadKhaiwal()">Reset</button>
+                </div>
+            </div>
+
+            <!-- Tab 6: Contact -->
+            <div class="tab-content" id="contact">
+                <h2>📞 Contact Links</h2>
+                <div class="edit-grid">
+                    <div class="edit-field" style="grid-column: 1 / -1;">
+                        <label>💬 WhatsApp Link</label>
+                        <input type="text" id="contact_whatsapp" placeholder="https://whatsapp.com/channel/...">
+                    </div>
+                    <div class="edit-field" style="grid-column: 1 / -1;">
+                        <label>✈️ Telegram Link</label>
+                        <input type="text" id="contact_telegram" placeholder="https://t.me/...">
+                    </div>
+                    <div class="edit-field" style="grid-column: 1 / -1;">
+                        <label>👤 Admin WhatsApp</label>
+                        <input type="text" id="contact_admin" placeholder="https://wa.me/+91...">
+                    </div>
+                    <div class="edit-field" style="grid-column: 1 / -1;">
+                        <label>⚖️ Disclaimer</label>
+                        <textarea id="contact_disclaimer"></textarea>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="save-btn" onclick="saveContact()">💾 Save</button>
+                    <button class="reset-btn" onclick="loadContact()">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CREDENTIALS = [
+            { email: 'admin@luckysatta.com', password: 'admin123' }
+        ];
+
+        const GAMES = [
+            { name: 'Disawar', time: '5:10 AM' },
+            { name: 'Sadar Bazar', time: '1:40 PM' },
+            { name: 'Gwalior', time: '2:40 PM' },
+            { name: 'Delhi Bazar', time: '3:10 PM' },
+            { name: 'Delhi Matka', time: '3:40 PM' },
+            { name: 'Shri Ganesh', time: '4:40 PM' },
+            { name: 'Agra', time: '5:30 PM' },
+            { name: 'Faridabad', time: '6:10 PM' },
+            { name: 'Alwar', time: '7:30 PM' },
+            { name: 'Gaziyabad', time: '9:30 PM' },
+            { name: 'Dwarka', time: '10:35 PM' },
+            { name: 'Gali', time: '11:30 PM' }
+        ];
+
+        // PDF Upload handlers
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadBranding();
+            loadResults();
+            loadGameTimes();
+            loadKhaiwal();
+            loadContact();
+            setupPDFUpload();
+        });
+
+        function setupPDFUpload() {
+            const uploadArea = document.getElementById('pdfUploadArea');
+            const fileInput = document.getElementById('pdfFileInput');
+
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.background = '#e8f4f8';
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.background = '#f9f9f9';
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.background = '#f9f9f9';
+                handlePDFFile(e.dataTransfer.files[0]);
+            });
+
+            // File input change
+            fileInput.addEventListener('change', (e) => {
+                handlePDFFile(e.target.files[0]);
+            });
+        }
+
+        function handlePDFFile(file) {
+            if (!file || file.type !== 'application/pdf') {
+                showSuccess('❌ सिर्फ PDF files upload कर सकते हो!');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const pdfData = e.target.result;
+                localStorage.setItem('chartPDF', pdfData);
+                localStorage.setItem('chartPDFName', file.name);
+                showSuccess('✅ PDF upload हो गया!');
+                loadPDFPreview();
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function loadPDFPreview() {
+            const pdfData = localStorage.getItem('chartPDF');
+            if (!pdfData) {
+                document.getElementById('pdfPreviewArea').innerHTML = '';
+                return;
+            }
+
+            const pdfName = localStorage.getItem('chartPDFName') || 'Chart.pdf';
+            document.getElementById('pdfPreviewArea').innerHTML = `
+                <div class="pdf-preview">
+                    <p><strong>📄 Current PDF:</strong> ${pdfName}</p>
+                    <button class="download-btn" onclick="downloadChartPDF()">📥 Download</button>
+                </div>
+            `;
+        }
+
+        function downloadChartPDF() {
+            const pdfData = localStorage.getItem('chartPDF');
+            if (!pdfData) {
+                alert('❌ कोई PDF upload नहीं है!');
+                return;
+            }
+
+            const pdfName = localStorage.getItem('chartPDFName') || 'Lucky-Satta-Chart.pdf';
+            
+            // Convert base64 to blob
+            const binaryString = atob(pdfData.split(',')[1] || pdfData);
+            const bytes = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            
+            const blob = new Blob([bytes], { type: 'application/pdf' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = pdfName;
+            link.click();
+        }
+
+        function clearChartPDF() {
+            if (confirm('क्या आप PDF को delete करना चाहते हैं?')) {
+                localStorage.removeItem('chartPDF');
+                localStorage.removeItem('chartPDFName');
+                document.getElementById('pdfFileInput').value = '';
+                document.getElementById('pdfPreviewArea').innerHTML = '';
+                showSuccess('✅ PDF remove हो गया!');
+            }
+        }
+
+        function checkAuth() {
+            const logged = localStorage.getItem('adminLoggedIn');
+            if (logged) {
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('adminContainer').classList.add('active');
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passwordInput').value;
+
+            const valid = CREDENTIALS.some(c => c.email === email && c.password === password);
+
+            if (valid) {
+                localStorage.setItem('adminLoggedIn', 'true');
+                checkAuth();
+                document.getElementById('errorMsg').style.display = 'none';
+            } else {
+                document.getElementById('errorMsg').textContent = '❌ Invalid credentials';
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('adminLoggedIn');
+            document.getElementById('loginContainer').style.display = 'flex';
+            document.getElementById('adminContainer').classList.remove('active');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tab === 'chart') {
+                loadPDFPreview();
+            }
+        }
+
+        function showSuccess(msg) {
+            const el = document.getElementById('successMsg');
+            el.textContent = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 3000);
+        }
+
+        // Branding
+        function loadBranding() {
+            const data = JSON.parse(localStorage.getItem('luckySattaBranding') || '{}');
+            document.getElementById('logoText').value = data.logoText || '💰 Lucky Satta';
+            document.getElementById('heroTitle').value = data.heroTitle || 'Lucky Satta King Results';
+            document.getElementById('heroSubtitle').value = data.heroSubtitle || 'Daily Superfast Results - Gali, Desawar, Delhi & More';
+        }
+
+        function saveBranding() {
+            const data = {
+                logoText: document.getElementById('logoText').value,
+                heroTitle: document.getElementById('heroTitle').value,
+                heroSubtitle: document.getElementById('heroSubtitle').value
+            };
+            localStorage.setItem('luckySattaBranding', JSON.stringify(data));
+            showSuccess('✅ Logo saved!');
+        }
+
+        // Results
+        function loadResults() {
+            const data = JSON.parse(localStorage.getItem('luckySattaResults') || '{}');
+            document.getElementById('resultDate').value = data.date || '11 March 2026';
+            
+            const tbody = document.getElementById('resultsTable');
+            tbody.innerHTML = GAMES.map(g => `
+                <tr>
+                    <td>${g.name}</td>
+                    <td><input type="text" class="inline-edit" data-game="${g.name}" value="${data[g.name.toLowerCase().replace(/\s+/g, '')] || '--'}"></td>
+                </tr>
+            `).join('');
+        }
+
+        function saveResults() {
+            const data = { date: document.getElementById('resultDate').value };
+            document.querySelectorAll('#resultsTable input').forEach(input => {
+                data[input.dataset.game.toLowerCase().replace(/\s+/g, '')] = input.value;
+            });
+            localStorage.setItem('luckySattaResults', JSON.stringify(data));
+            showSuccess('✅ Results saved!');
+        }
+
+        // Games
+        function loadGameTimes() {
+            const data = JSON.parse(localStorage.getItem('luckySattaGameTimes') || JSON.stringify(GAMES));
+            const tbody = document.getElementById('gamesTable');
+            tbody.innerHTML = data.map(g => `
+                <tr>
+                    <td><input type="text" class="inline-edit" value="${g.name}"></td>
+                    <td><input type="text" class="inline-edit" value="${g.time}"></td>
+                </tr>
+            `).join('');
+        }
+
+        function saveGameTimes() {
+            const data = [];
+            document.querySelectorAll('#gamesTable tr').forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                data.push({
+                    name: inputs[0].value,
+                    time: inputs[1].value
+                });
+            });
+            localStorage.setItem('luckySattaGameTimes', JSON.stringify(data));
+            showSuccess('✅ Games saved!');
+        }
+
+        // Khaiwal
+        function loadKhaiwal() {
+            let data = JSON.parse(localStorage.getItem('luckySattaKhaiwal') || '[]');
+            if (data.length === 0) {
+                data = [
+                    { name: 'Ajay Bhai', phone: '+91 74190 51449', link: 'https://wa.me/+917419051449', games: 'Sadar Bazar - Gali', status: 'Active' },
+                    { name: 'Sunil Bhai', phone: '+91 98170 50720', link: 'https://wa.me/+919817050720', games: 'Sadar Bazar - Alwar', status: 'Active' },
+                    { name: 'Sameer Bhai', phone: '+91 98120 73480', link: 'https://wa.me/+919812073480', games: 'Sadar Bazar - Gali', status: 'Active' }
+                ];
+            }
+            displayKhaiwal(data);
+        }
+
+        function displayKhaiwal(khaiwal) {
+            const tbody = document.getElementById('khaiwalTable');
+            tbody.innerHTML = khaiwal.map((k, index) => `
+                <tr>
+                    <td><input type="text" class="inline-edit" value="${k.name}"></td>
+                    <td><input type="text" class="inline-edit" value="${k.phone}"></td>
+                    <td><input type="text" class="inline-edit" value="${k.link}"></td>
+                    <td><input type="text" class="inline-edit" value="${k.games}"></td>
+                    <td><select class="inline-edit"><option ${k.status === 'Active' ? 'selected' : ''}>Active</option><option ${k.status === 'Inactive' ? 'selected' : ''}>Inactive</option></select></td>
+                    <td><button class="delete-btn" onclick="deleteKhaiwal(${index})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function addNewKhaiwal() {
+            const khaiwal = JSON.parse(localStorage.getItem('luckySattaKhaiwal') || '[]');
+            khaiwal.push({ name: 'New Khaiwal', phone: '+91', link: 'https://wa.me/', games: 'Games', status: 'Active' });
+            displayKhaiwal(khaiwal);
+        }
+
+        function deleteKhaiwal(index) {
+            if (confirm('Delete?')) {
+                const khaiwal = JSON.parse(localStorage.getItem('luckySattaKhaiwal') || '[]');
+                khaiwal.splice(index, 1);
+                displayKhaiwal(khaiwal);
+                saveKhaiwal();
+            }
+        }
+
+        function saveKhaiwal() {
+            const khaiwal = [];
+            document.querySelectorAll('#khaiwalTable tr').forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                const select = row.querySelector('select');
+                khaiwal.push({
+                    name: inputs[0].value,
+                    phone: inputs[1].value,
+                    link: inputs[2].value,
+                    games: inputs[3].value,
+                    status: select.value
+                });
+            });
+            localStorage.setItem('luckySattaKhaiwal', JSON.stringify(khaiwal));
+            showSuccess('✅ Khaiwal saved!');
+        }
+
+        // Contact
+        function loadContact() {
+            const data = JSON.parse(localStorage.getItem('luckySattaContact') || '{}');
+            document.getElementById('contact_whatsapp').value = data.whatsapp || 'https://whatsapp.com/channel/0029VafVyGV1SWsynynlOO0W';
+            document.getElementById('contact_telegram').value = data.telegram || 'https://t.me/a7Resultupdates';
+            document.getElementById('contact_admin').value = data.admin || 'https://wa.me/+917206591251';
+            document.getElementById('contact_disclaimer').value = data.disclaimer || 'Satta is not legal in India.';
+        }
+
+        function saveContact() {
+            const data = {
+                whatsapp: document.getElementById('contact_whatsapp').value,
+                telegram: document.getElementById('contact_telegram').value,
+                admin: document.getElementById('contact_admin').value,
+                disclaimer: document.getElementById('contact_disclaimer').value
+            };
+            localStorage.setItem('luckySattaContact', JSON.stringify(data));
+            showSuccess('✅ Contact saved!');
+        }
+    </script>
+</body>
+</html>
